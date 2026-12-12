@@ -1,68 +1,48 @@
-import { test, expect } from '@playwright/test';
-import { loginAsStandardUser, inventoryItem } from './helpers';
+import { test, expect } from './fixtures';
 
 const BACKPACK = 'Sauce Labs Backpack';
 const BIKE_LIGHT = 'Sauce Labs Bike Light';
 const BOLT_SHIRT = 'Sauce Labs Bolt T-Shirt';
 
-// Варіант 10: кнопка «Continue Shopping» повертає з кошика до каталогу
-// зі збереженням доданих товарів.
+// Лабораторна № 6, варіант 10: кнопка «Continue Shopping» повертає з кошика
+// до каталогу зі збереженням доданих товарів.
 test.describe('Continue Shopping', () => {
-  test.beforeEach(async ({ page }) => {
-    await loginAsStandardUser(page);
-  });
-
-  test('кнопка повертає з кошика до каталогу', async ({ page }) => {
-    await inventoryItem(page, BACKPACK)
-      .getByRole('button', { name: 'Add to cart' })
-      .click();
-    await page.getByTestId('shopping-cart-link').click();
+  test('кнопка повертає з кошика до каталогу', async ({
+    page,
+    inventoryPage,
+    cartPage,
+  }) => {
+    await inventoryPage.product(BACKPACK).addToCart();
+    await inventoryPage.header.openCart();
     await expect(page).toHaveURL(/cart\.html/);
-    await expect(page.getByTestId('title')).toHaveText('Your Cart');
+    await expect(cartPage.title).toHaveText('Your Cart');
 
-    await page.getByRole('button', { name: 'Continue Shopping' }).click();
+    await cartPage.continueShopping();
 
     await expect(page).toHaveURL(/inventory\.html/);
-    await expect(page.getByTestId('title')).toHaveText('Products');
-    await expect(page.getByTestId('inventory-item')).toHaveCount(6);
+    await expect(inventoryPage.title).toHaveText('Products');
+    await expect(inventoryPage.cards).toHaveCount(6);
   });
 
   test('додані товари зберігаються після повернення до каталогу', async ({
-    page,
+    inventoryPage,
+    cartPage,
   }) => {
-    await inventoryItem(page, BACKPACK)
-      .getByRole('button', { name: 'Add to cart' })
-      .click();
-    await inventoryItem(page, BIKE_LIGHT)
-      .getByRole('button', { name: 'Add to cart' })
-      .click();
-    await page.getByTestId('shopping-cart-link').click();
-    await expect(page.getByTestId('inventory-item-name')).toHaveText([
-      BACKPACK,
-      BIKE_LIGHT,
-    ]);
+    await inventoryPage.product(BACKPACK).addToCart();
+    await inventoryPage.product(BIKE_LIGHT).addToCart();
+    await inventoryPage.header.openCart();
+    await expect(cartPage.itemNames).toHaveText([BACKPACK, BIKE_LIGHT]);
 
-    await page.getByRole('button', { name: 'Continue Shopping' }).click();
+    await cartPage.continueShopping();
 
     // лічильник і стан кнопок у каталозі збережено
-    await expect(page.getByTestId('shopping-cart-badge')).toHaveText('2');
-    await expect(
-      inventoryItem(page, BACKPACK).getByRole('button', { name: 'Remove' }),
-    ).toBeVisible();
-    await expect(
-      inventoryItem(page, BIKE_LIGHT).getByRole('button', { name: 'Remove' }),
-    ).toBeVisible();
-    await expect(
-      inventoryItem(page, BOLT_SHIRT).getByRole('button', {
-        name: 'Add to cart',
-      }),
-    ).toBeVisible();
+    await expect(inventoryPage.header.cartBadge).toHaveText('2');
+    await expect(inventoryPage.product(BACKPACK).removeButton).toBeVisible();
+    await expect(inventoryPage.product(BIKE_LIGHT).removeButton).toBeVisible();
+    await expect(inventoryPage.product(BOLT_SHIRT).addButton).toBeVisible();
 
     // склад кошика не змінився
-    await page.getByTestId('shopping-cart-link').click();
-    await expect(page.getByTestId('inventory-item-name')).toHaveText([
-      BACKPACK,
-      BIKE_LIGHT,
-    ]);
+    await inventoryPage.header.openCart();
+    await expect(cartPage.itemNames).toHaveText([BACKPACK, BIKE_LIGHT]);
   });
 });
