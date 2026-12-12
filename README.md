@@ -1,39 +1,43 @@
-# qa-playwright-lab — автоматизація вебінтерфейсу (лабораторна № 6)
+# qa-playwright-lab — автоматизація вебінтерфейсу (лабораторні № 6–8)
 
 Тести Playwright для навчального магазину Swag Labs
-(https://www.saucedemo.com).
+(https://www.saucedemo.com). Після рефакторингу (лабораторна № 8) тести
+організовано за патерном Page Object Model.
 
 ## Запуск
 
 ```bash
 npm install
-npx playwright install chromium firefox
-npm test                                  # усі тести, крім експерименту, у двох браузерах
-npm run test:chromium                     # те саме лише в Chromium
-npm run test:experiment                   # експеримент кроку 6 (там є навмисна помилка)
-npx playwright show-report                # HTML-звіт
+npx playwright install chromium
+npm test                  # усі тести, крім експерименту
+npm run test:stability    # --workers=4 --repeat-each=5
+npm run test:experiment   # експеримент лабораторної № 6 (навмисна помилка)
+npm run report            # HTML-звіт
 ```
-
-Якщо доступ до сайту обмежено, адресу локального стенду можна передати змінною
-`BASE_URL`.
 
 ## Структура
 
 ```
-playwright.config.ts            # два браузери, trace, screenshot, testIdAttribute
-tests/data.ts                   # облікові дані стенду
-tests/login.spec.ts             # сценарії входу
-tests/inventory.spec.ts         # каталог: кількість, сортування, кошик
-tests/experiment.spec.ts        # крок 6: пауза проти очікування
-tests/helpers.ts                # вхід і пошук картки товару
-tests/continue-shopping.spec.ts # варіант 10: Continue Shopping
+playwright.config.ts          # проєкти setup і chromium, збережений стан
+tests/
+├── pages/                    # сторінкові об’єкти (без тверджень)
+│   ├── login.page.ts
+│   ├── inventory.page.ts
+│   ├── cart.page.ts
+│   └── checkout.page.ts
+├── components/               # компоненти, побудовані від кореневого локатора
+│   ├── header.component.ts
+│   └── product-card.component.ts
+├── fixtures/index.ts         # фікстури: сторінкові об’єкти, seedFaker
+├── data/                     # users.ts, factories.ts (Faker)
+├── auth.setup.ts             # вхід один раз → .auth/standard.json
+└── *.spec.ts                 # тести без локаторів
 ```
 
-## Варіант 10
+Файл `.auth/standard.json` містить сесійні дані й не потрапляє до репозиторію.
 
-Кнопка «Continue Shopping» у кошику повертає до каталогу зі збереженням
-доданих товарів. Два тести:
+## Варіант 10 (лабораторна № 8)
 
-1. кнопка повертає з кошика до каталогу (адреса, заголовок, 6 товарів);
-2. додані товари зберігаються: лічильник, стан кнопок «Remove» / «Add to cart»
-   та склад кошика після повторного відкриття.
+Параметризація сортування каталогу за чотирма варіантами (`az`, `za`, `lohi`,
+`hilo`) через один метод сторінкового об’єкта `InventoryPage.sortBy(option)`
+(`tests/sorting.spec.ts`).

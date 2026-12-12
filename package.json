@@ -1,10 +1,10 @@
 {
   "name": "qa-playwright-lab",
   "version": "1.0.0",
-  "description": "Лабораторна робота №6. Playwright: локатори та базові сценарії",
+  "description": "Лабораторні роботи №6–8. Playwright: локатори, Page Object, фікстури, дані",
   "scripts": {
     "test": "playwright test --grep-invert \"Експеримент\"",
-    "test:chromium": "playwright test --project=chromium --grep-invert \"Експеримент\"",
+    "test:stability": "playwright test --grep-invert \"Експеримент\" --workers=4 --repeat-each=5",
     "test:experiment": "playwright test experiment --project=chromium",
     "report": "playwright show-report"
   },
@@ -12,8 +12,9 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@faker-js/faker": "^10.0.0",
     "@playwright/test": "^1.63.0",
-    "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
   }
 }
